@@ -1,20 +1,3 @@
-/*
- * solver.c - Cache Lab Bonus: infer b, s, E, policy and write_allocate.
- *
- * 1. b: load block 0, probe power-of-two offsets; the first miss is the
- *    first byte of the next block.
- * 2. capacity C = 2^s * E: load n distinct blocks, then reload them.  If
- *    n <= C nothing is evicted and every reload hits; the largest such n is
- *    the capacity, which does not depend on the replacement policy.  C is
- *    then factored into (2^s, E) pairs and a hit/miss replay picks the pair
- *    when more than one factorization exists.
- * 3. policy: for E > 1, fill one set, touch the oldest block, insert one
- *    more, then see which block survived.  LRU evicts the block after the
- *    touched one, FIFO evicts the touched one; a random cache does not
- *    repeat one pattern every trial.
- * 4. write_allocate: flush, store X, load X.  A hit means the store brought
- *    the block in.
- */
 #include "solver.h"
 
 #define MAX_SET 512
@@ -56,7 +39,6 @@ static int find_b(void)
     return b;
 }
 
-/* allfit: after touching n distinct blocks, are all n still resident? */
 static int allfit(int n)
 {
     int i;
@@ -164,7 +146,6 @@ static void build_seq(uint32_t range)
         obs[i] = (unsigned char)cache_load(seq[i]);
 }
 
-/* Pick (s, E) among the factorizations of cap by replaying traces. */
 static void choose_geometry(int cap)
 {
     static int cs[32][2];
@@ -220,7 +201,7 @@ static void choose_geometry(int cap)
     g_s = best_s;
     g_E = best_e;
 }
-/* Fill a set, touch the oldest block, insert one more, see who survived. */
+
 static int find_policy(void)
 {
     int trial, i;
